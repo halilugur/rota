@@ -1,0 +1,206 @@
+{
+  "realm": "rota",
+  "enabled": true,
+  "displayName": "Rota (geliştirme)",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "tr"
+  ],
+  "defaultLocale": "tr",
+  "roles": {
+    "realm": [
+      {
+        "name": "rota-kullanici",
+        "description": "Rota'ya girebilir"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "rota",
+      "name": "Rota",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "rota-yerel-gelistirme-gizlisi",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4180/giris/don",
+        "http://localhost:4181/giris/don"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4180/cikildi##http://localhost:4181/cikildi"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "ayse",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ayşe",
+      "lastName": "Demir",
+      "email": "ayse@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "rota-kullanici"
+      ]
+    },
+    {
+      "username": "burak",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Burak",
+      "lastName": "Öz",
+      "email": "burak@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "rota-kullanici"
+      ]
+    },
+    {
+      "username": "can",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Can",
+      "lastName": "Er",
+      "email": "can@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "rota-kullanici"
+      ]
+    },
+    {
+      "username": "deniz",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Deniz",
+      "lastName": "Aydın",
+      "email": "deniz@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "rota-kullanici"
+      ]
+    },
+    {
+      "username": "gul",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Gül",
+      "lastName": "Ateş",
+      "email": "gul@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "rota-kullanici"
+      ]
+    },
+    {
+      "username": "mert",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mert",
+      "lastName": "Yılmaz",
+      "email": "mert@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "rota-kullanici"
+      ]
+    },
+    {
+      "username": "selin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Selin",
+      "lastName": "Ak",
+      "email": "selin@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "rota-kullanici"
+      ]
+    },
+    {
+      "username": "zeynep",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Zeynep",
+      "lastName": "Kaya",
+      "email": "zeynep@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "rota-kullanici"
+      ]
+    },
+    {
+      "username": "misafir",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Misafir",
+      "lastName": "Kullanıcı",
+      "email": "misafir@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": []
+    }
+  ],
+  "loginTheme": "rota"
+}

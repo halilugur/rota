@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: rota
+          POSTGRES_PASSWORD: rota-dev
+          POSTGRES_DB: rota
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rota"
+          --health-interval 3s
+          --health-retries 20
+    env:
+      ROTA_DB: postgresql://rota:rota-dev@localhost:55432/rota
+      ROTA_AUTH: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      # Gerçek ürün gerektiren bağdaştırıcı sınamaları (Gitea, GitLab, Atlassian) ürün çalışmadığı için atlanır.
+      - run: python -m pytest -q

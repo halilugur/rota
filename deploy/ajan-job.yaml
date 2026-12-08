@@ -1,0 +1,24 @@
+# Bir ajan işinin Job şablonu. Bir kümede DENENMEDİ.
+# Geliştirmede aynı konteyner `rota/launcher.py` içinden docker ile başlatılır;
+# kümede başlatıcının bu şablonu doldurup Kubernetes API'sine göndermesi gerekir (henüz yazılmadı).
+apiVersion: batch/v1
+kind: Job
+metadata: {generateName: rota-ajan-}
+spec:
+  backoffLimit: 0                 # yeniden denemeye yürütücü karar verir, Kubernetes değil
+  ttlSecondsAfterFinished: 600
+  activeDeadlineSeconds: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ajan
+          image: rota-runner:0.1.0
+          env:
+            - {name: ROTA_TASK, value: "<görev JSON'u>"}
+            - {name: ROTA_MODEL, value: "glm-5.4"}
+            - {name: ANTHROPIC_BASE_URL, valueFrom: {secretKeyRef: {name: rota-model, key: adres}}}
+            - {name: ANTHROPIC_AUTH_TOKEN, valueFrom: {secretKeyRef: {name: rota-model, key: anahtar}}}
+          # Ajan konteynerine veritabanı bilgisi verilmez.
+          resources: {limits: {cpu: "2", memory: 4Gi}}
+          securityContext: {allowPrivilegeEscalation: false, runAsNonRoot: true}

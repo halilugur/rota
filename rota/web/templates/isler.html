@@ -1,0 +1,50 @@
+{% extends "taban.html" %}
+{% block baslik %}işler{% endblock %}
+{% block govde %}
+<section class="screen is-on" aria-labelledby="isler-baslik">
+  <div class="wrap">
+    <header class="top">
+      <h1 id="isler-baslik">{{ proje_adi }} işleri</h1>
+      <nav class="seg seg--sayili" aria-label="Süzgeç">
+        {% for kod, ad in [('ilgili', 'Benimle İlgili'), ('bende', 'Onayımı Bekleyen'), ('ajan', 'Ajanlarda'), ('hepsi', 'Devam Eden')] %}
+        <a href="/isler?f={{ kod }}" {% if f == kod %}aria-current="true"{% endif %}>{{ ad }}<span class="seg__sayi {{ 'seg__sayi--vurgu' if kod == 'bende' and sayi[kod] }}">{{ sayi[kod] }}<span class="visually-hidden"> iş</span></span></a>
+        {% endfor %}
+        <span class="seg__ayrac" aria-hidden="true"></span>
+        <a href="/isler?f=biten" {% if f == 'biten' %}aria-current="true"{% endif %}><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Tamamlanan<span class="seg__sayi">{{ biten }}<span class="visually-hidden"> iş</span></span></a>
+      </nav>
+    </header>
+    {% if satirlar %}
+    <div class="scroll">
+      <table class="works works--is">
+        <thead><tr><th scope="col">İş</th><th scope="col" class="genis">Kod tabanı</th><th scope="col">Adım</th><th scope="col">Sorumlu</th><th scope="col" class="r">{{ 'Tamamlanma tarihi' if f == 'biten' else 'Bekleme süresi' }}</th><th scope="col" class="r genis">Token ve yaklaşık tutar</th></tr></thead>
+        <tbody>
+          {% for s in satirlar %}
+          <tr><td><a href="{{ s.url }}">{{ s.baslik }}</a><span class="fig">{{ s.anahtar }}</span></td><td class="genis">{{ s.kod_tabanlari }}</td><td>{% if s.takili %}<span class="takili__etiket">{{ s.adim }}</span>{% else %}{{ s.adim }}{% endif %}</td>
+            <td><span class="{{ 'chip' if s.bende }}">{{ s.kimde }}</span></td><td class="r fig">{{ s.bitti or s.bekliyor }}</td><td class="r fig genis">{{ s.token }}{% set dolar = tutar(s.anahtar) %}{% if dolar %}<small class="tutar">{{ dolar }}</small>{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if f == 'ilgili' and satirlar|length < toplam %}<p class="quiet">Projedeki {{ toplam }} işten {{ satirlar|length }} tanesi sizi ilgilendiriyor. Henüz sizin adımınıza ulaşmamış olanlar <a href="/isler?f=hepsi">Devam Eden</a> altında yer alır.</p>{% endif %}
+    {% elif f == 'biten' %}
+    <div class="blank blank--flat">
+      <h2>Henüz tamamlanan iş bulunmuyor</h2>
+      <p>UAT testini geçen işler burada listelenir.</p>
+    </div>
+    {% elif f != 'hepsi' %}
+    <div class="blank blank--flat">
+      <h2>{{ 'Sizi ilgilendiren iş bulunmuyor' if f == 'ilgili' else 'Bu süzgece uyan iş bulunmuyor' }}</h2>
+      {% if toplam %}<p>{% if f == 'ilgili' %}Henüz sizin adımınıza ulaşmamış işler bu listede yer almaz. {% endif %}Projede {{ toplam }} iş bulunuyor.</p>
+      <a class="btn btn--card" href="/isler?f=hepsi">Devam edenleri görüntüle</a>{% endif %}
+    </div>
+    {% else %}
+    <div class="blank blank--flat">
+      <h2>{{ 'Devam eden iş bulunmuyor' if biten else 'Bu projede henüz iş bulunmuyor' }}</h2>
+      <p>Bir talep {{ urunler.issue }} üzerinde kaydedildiğinde burada görünür.</p>
+      <a class="btn btn--card" href="/talep">Talep oluştur</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+<script>document.addEventListener('DOMContentLoaded', function () { window.rotaYenile('/iz/isler', {{ iz|tojson }}, 10); });</script>
+{% endblock %}

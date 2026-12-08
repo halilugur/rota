@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rota: {{ baslik }}</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/tokens.css?v={{ surum }}">
+<link rel="stylesheet" href="/static/base.css?v={{ surum }}">
+<link rel="stylesheet" href="/static/app.css?v={{ surum }}">
+<link rel="stylesheet" href="/static/rota.css?v={{ surum }}">
+<meta name="theme-color" content="#1d1613">
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+</head>
+<body class="kapi">
+  <aside class="kapi__pano">
+    <p class="mark">{% include "_logo.html" %}<span>Rota</span></p>
+    <svg class="kapi__yol" viewBox="4 4 24 26" aria-hidden="true">
+      <path class="kapi__cizgi" pathLength="1" d="M10 23V9h7.5a4.5 4.5 0 0 1 0 9H10"/>
+      <path class="kapi__cizgi kapi__cizgi--2" pathLength="1" d="M16 18l5.2 4.8"/>
+      <circle class="kapi__bas" cx="10" cy="24.5" r="1.4"/>
+      <circle class="kapi__hedef" cx="22.6" cy="24.4" r="1.5"/>
+    </svg>
+    <div class="kapi__soz">
+      <p class="kapi__slogan">Talepten UAT'a, her adım kanıtıyla.</p>
+      <p>Ajanların hazırladığı iş, onayınıza kanıtıyla gelir.</p>
+    </div>
+  </aside>
+  <main class="kapi__form">
+    <div class="kapi__ic">
+      <h1>{{ baslik }}</h1>
+      <p {% if hata %}class="kapi__hata" role="alert"{% else %}class="kapi__alt"{% endif %}>{{ aciklama }}</p>
+      {% if baska %}
+      <a class="btn btn--ink kapi__dugme" href="/cikis">Farklı bir hesapla giriş yap</a>
+      {% else %}
+      <a class="btn btn--ink kapi__dugme" href="{{ git }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9.5 2.75h2.25a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H9.5M6.75 5l3 3-3 3M9.5 8H2.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% if hata %}Yeniden dene{% elif saglayici %}{{ saglayici }} ile giriş yap{% else %}Kurum hesabınızla giriş yap{% endif %}</a>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>

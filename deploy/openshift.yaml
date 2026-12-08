@@ -1,0 +1,49 @@
+# OpenShift kurulum taslağı. Bu dosya bir kümede DENENMEDİ; yapıyı göstermek için yazıldı.
+# PostgreSQL ayrıca sağlanır (operatör ya da yönetilen servis). Gizli değerler `rota-gizli` içinde durur.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: rota-web}
+spec:
+  replicas: 2            # durumsuz: istenen sayıda kopya
+  selector: {matchLabels: {app: rota-web}}
+  template:
+    metadata: {labels: {app: rota-web}}
+    spec:
+      containers:
+        - name: web
+          image: rota:0.1.0
+          ports: [{containerPort: 8080}]
+          envFrom: [{secretRef: {name: rota-gizli}}]
+          readinessProbe: {httpGet: {path: /static/tokens.css, port: 8080}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: rota-isci}
+spec:
+  replicas: 2            # her işi satır kilidiyle yalnızca bir kopya alır
+  selector: {matchLabels: {app: rota-isci}}
+  template:
+    metadata: {labels: {app: rota-isci}}
+    spec:
+      serviceAccountName: rota-isci   # ajan Job'larını başlatma yetkisi bu hesapta olmalı
+      containers:
+        - name: isci
+          image: rota:0.1.0
+          command: ["python", "-m", "rota.worker"]
+          envFrom: [{secretRef: {name: rota-gizli}}]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: rota-web}
+spec:
+  selector: {app: rota-web}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata: {name: rota}
+spec:
+  to: {kind: Service, name: rota-web}
+  tls: {termination: edge}

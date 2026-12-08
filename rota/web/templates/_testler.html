@@ -1,0 +1,44 @@
+{# Test dökümü. Geçti ya da kaldı bilgisi çalıştırıcının ölçümüdür; hangi testin hangi spec maddesini sınadığı test ajanının beyanıdır. #}
+{% macro satir(t) %}
+<li class="tst tst--{{ t.durum }}"><span class="tst__durum">{{ {'gecti': 'Geçti', 'kaldi': 'Kaldı', 'atlandi': 'Atlandı'}.get(t.durum, 'Çalışmadı') }}</span><span class="tst__ad fig">{{ t.ad }}</span><span class="tst__dosya fig">{{ t.dosya }}</span>
+  {% if t.hata %}<pre class="tst__hata" tabindex="0">{{ t.hata }}</pre>{% endif %}</li>
+{% endmacro %}
+{% for d in test_dokumu %}
+<section class="testler" aria-label="{{ d.kod_tabani }} testleri">
+  <h2 class="testler__bas">Testler <span class="fig">{{ d.kod_tabani }}</span></h2>
+  {% set eslesmemis = d.maddeler and d.karsiliksiz == d.maddeler|length %}
+  <p class="testler__ozet">Bu işte {{ d.yeni_toplam }} test eklendi, {{ d.gecen_yeni }} tanesi geçti.{% if d.maddeler and not eslesmemis %} Test ajanı, {{ d.maddeler|length }} spec maddesinden {{ d.maddeler|length - d.karsiliksiz }} tanesi için hangi testin o maddeyi sınadığını belirtti{% if d.karsiliksiz %}; <strong>{{ d.karsiliksiz }} madde için böyle bir test gösterilmedi</strong>{% endif %}.{% endif %}{% if d.kalan_toplam %} Önceden var olan testlerden <strong>{{ d.kalan_toplam }} tanesi kaldı</strong>.{% endif %}</p>
+  {% if eslesmemis %}
+  <p class="testler__yok">Bu işin testleri spec maddeleriyle eşleştirilmemiş. Testler mevcut ve sonuçları aşağıda; ancak hangi testin hangi gereksinimi sınadığı kayıtlı olmadığı için madde bazında gösterilemiyor.</p>
+  <ul class="tstler">{% for t in d.bagsiz %}{{ satir(t) }}{% endfor %}</ul>
+  {% else %}
+  {% if d.maddeler %}
+  <ol class="testler__maddeler">
+    {% for m in d.maddeler %}
+    <li class="{{ 'is-bos' if not m.testler }}" value="{{ m.no }}">
+      <p class="testler__madde">{{ m.metin }}{% if m.varsayim %} <span class="quiet">(varsayım)</span>{% endif %}</p>
+      {% if m.testler %}<ul class="tstler">{% for t in m.testler %}{{ satir(t) }}{% endfor %}</ul>
+      {% else %}<p class="testler__yok">Test ajanı bu gereksinimi sınayan bir test göstermedi. Gereksinim sınanmamış olabilir; onaydan önce incelemeniz önerilir.</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  {% if d.bagsiz %}
+  <details class="ek"><summary class="link">Bir maddeye bağlanmamış {{ d.bagsiz|length }} yeni test</summary>
+    <ul class="tstler">{% for t in d.bagsiz %}{{ satir(t) }}{% endfor %}</ul></details>
+  {% endif %}
+  {% endif %}
+  {% if d.kalan %}
+  <h3 class="testler__alt">Önceden var olup kalan testler</h3>
+  <ul class="tstler">{% for t in d.kalan %}{{ satir(t) }}{% endfor %}</ul>
+  {% endif %}
+  {% if d.yeni_toplam > d.gosterilen %}<p class="quiet">Eklenen testlerin ilk {{ d.gosterilen }} tanesi gösteriliyor.</p>{% endif %}
+  <p class="quiet">Geçti ya da kaldı bilgisi testleri çalıştıran sistemin ölçümüdür. Hangi testin hangi maddeyi sınadığı ise test ajanının beyanıdır; projedeki toplam test sayısı {{ d.toplam }}.</p>
+</section>
+{% endfor %}
+{% for d in kalan_testler %}
+<section class="testler" aria-label="{{ d.kod_tabani }} kalan testleri">
+  <h2 class="testler__bas">Son denemede kalan testler <span class="fig">{{ d.kod_tabani }}</span></h2>
+  <ul class="tstler">{% for t in d.yeni %}{{ satir(t) }}{% endfor %}{% for t in d.kalan %}{{ satir(t) }}{% endfor %}</ul>
+</section>
+{% endfor %}

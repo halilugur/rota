@@ -1,0 +1,95 @@
+{% extends "taban.html" %}
+{% block baslik %}onayınızı bekleyenler{% endblock %}
+{% block govde %}
+<section class="screen is-on desk" aria-labelledby="fis-baslik">
+  <div class="wrap queue">
+    <div class="queue__main">
+      {% if mesaj %}<p class="oldu" role="status">{{ mesaj }}{% if son %} <a href="/is/{{ son }}">{{ son }} sürecini görüntüle</a>{% endif %}</p>{% endif %}
+      {% if fis %}
+      <article class="slip stock">
+        <header class="slip__head">
+          <p class="slip__no"><a class="fig" href="/is/{{ fis.anahtar }}">{{ fis.anahtar }}</a><span>{{ fisler|length }} işten {{ sira + 1 }}.</span></p>
+          <h1 id="fis-baslik">{{ fis.baslik }}</h1>
+        </header>
+        <dl class="slip__route">
+          <div><dt>Proje</dt><dd>{{ proje_ad.get(fis.proje, fis.proje) }}</dd></div>
+          <div><dt>Adım</dt><dd>{{ 'Sizin üzerinizde' if fis.devralan == kisi.id else fis.adim_adi }}</dd></div>
+          <div><dt>Devreden</dt><dd>{{ fis.devreden }}</dd></div>
+          <div><dt>Bekliyor</dt><dd>{{ fis.bekliyor }}</dd></div>
+        </dl>
+        {% set harcanan_token = fis.token %}{% set harcama_anahtar = fis.anahtar %}{% include "_harcama.html" %}
+        <p class="slip__sum">{{ fis.ozet }}</p>
+        {% if fis.kanit %}
+        <table class="proof">
+          <caption>Kanıt</caption>
+          <tbody>{% for ad, deger in fis.kanit %}<tr><th scope="row">{{ ad }}</th><td class="fig">{{ deger }}</td></tr>{% endfor %}</tbody>
+        </table>
+        {% endif %}
+        {% if fis.spec_url or fis.pr_url %}
+        <p class="quiet">{% if fis.spec_url %}<a href="{{ fis.spec_url }}" target="_blank" rel="noopener noreferrer">Spec'i {{ urunler.docs }} üzerinde görüntüle<span class="visually-hidden"> (yeni sekmede açılır)</span></a>{% endif %}{% if fis.spec_url and fis.pr_url %}, {% endif %}{% if fis.pr_url %}<a href="{{ fis.pr_url }}" target="_blank" rel="noopener noreferrer">kod değişikliğini görüntüle<span class="visually-hidden"> (yeni sekmede açılır)</span></a>{% endif %}</p>
+        {% endif %}
+        {% include "_testler.html" %}
+        {% include "_kurallar.html" %}
+        <p class="slip__after"><strong>Sonraki adım.</strong> {{ fis.sonrasi }}</p>
+
+        {% if fis.sorular %}
+        <form class="back" method="post" action="/is/{{ fis.anahtar }}/soru_cevapla">
+          {% for s in fis.sorular %}
+          <label for="c{{ loop.index }}">{{ s }}</label>
+          <textarea id="c{{ loop.index }}" name="cevap" rows="2" required></textarea>
+          {% endfor %}
+          <div class="slip__act"><button class="btn btn--ink" type="submit">Cevapları gönder</button></div>
+        </form>
+        <details class="ek">
+          <summary class="link">Talebi geri gönder</summary>
+          {% include "_red.html" %}
+        </details>
+        {% else %}
+        <div class="slip__act">
+          {% if fis.devralan == kisi.id %}<a class="btn btn--ink" href="/is/{{ fis.anahtar }}/duzenle">Kodu düzenle</a>{% endif %}
+          {% for eylem, etiket, tur in fis.eylemler %}
+            {% if tur == 'ink' or tur == 'card' %}
+            <form method="post" action="/is/{{ fis.anahtar }}/{{ eylem }}"><button class="btn btn--{{ 'card' if fis.devralan == kisi.id else tur }}" type="submit">{{ etiket }}</button></form>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% for eylem, etiket, tur in fis.eylemler %}
+          {% if tur == 'link' %}
+          <details class="ek">
+            <summary class="link">{{ etiket }}</summary>
+            {% if eylem == 'spec_reddet' %}{% include "_red.html" %}
+            {% else %}
+            <form class="back" method="post" action="/is/{{ fis.anahtar }}/{{ eylem }}">
+              <label for="not-{{ eylem }}">{{ 'Tespit ettiğiniz hata' if eylem == 'uat_hata' else 'Geri gönderme nedeni' }}</label>
+              <textarea id="not-{{ eylem }}" name="not" rows="3" required></textarea>
+              <p class="help">Ajan bu notu dikkate alır ve yalnızca belirttiğiniz noktayı düzeltir.</p>
+              <div class="slip__act"><button class="btn btn--card" type="submit">Ajana gönder</button></div>
+            </form>
+            {% endif %}
+          </details>
+          {% endif %}
+        {% endfor %}
+        {% endif %}
+        <p class="slip__foot">Tutar, sağlayıcının liste fiyatıyla hesaplanmış bir tahmindir.</p>
+      </article>
+      {% else %}
+      <div class="blank">
+        <h1 id="fis-baslik">Onayınızı bekleyen iş bulunmuyor</h1>
+        <p>{% if calisan %}Ajanlar şu anda {{ calisan }} iş üzerinde çalışıyor. {% endif %}Onayınız gerektiğinde bilgilendirileceksiniz.</p>
+        <a class="btn btn--card" href="/talep">Yeni talep oluştur</a>
+      </div>
+      {% endif %}
+    </div>
+    {% if fisler|length > 1 %}
+    <aside class="queue__side" aria-label="Sıradaki işler">
+      <h2>Sıradaki işler</h2>
+      <ol class="next">
+        {% for f in fisler %}{% if loop.index0 != sira %}<li><a href="/sirada?i={{ loop.index0 }}"><span>{{ f.baslik }}</span><small>{{ f.adim_adi }}</small></a></li>{% endif %}{% endfor %}
+      </ol>
+      {% if calisan %}<p class="quiet">Ajanlar şu anda {{ calisan }} iş üzerinde çalışıyor. Onayınız gerektiğinde bilgilendirileceksiniz.</p>{% endif %}
+    </aside>
+    {% endif %}
+  </div>
+</section>
+<script>document.addEventListener('DOMContentLoaded', function () { window.rotaYenile('/iz/sirada', {{ iz|tojson }}, 10); });</script>
+{% endblock %}

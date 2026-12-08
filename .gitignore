@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Yerel ayarlar ve gizli bilgiler
+.env
+.env.*
+!.env.example
+.dev/
+
+# Düzenleyici ve işletim sistemi
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.claude/

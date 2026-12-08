@@ -1,0 +1,6 @@
+{# İşin şimdiye kadarki harcaması, büyük yazıyla. `harcanan_token` ve `harcama_anahtar` çağıran şablonda verilir. #}
+{% set dolar = tutar(harcama_anahtar) %}
+<dl class="harcama" aria-label="Bu işin şimdiye kadarki harcaması">
+  <div><dt>Token</dt><dd class="fig">{{ harcanan_token }}</dd></div>
+  {% if dolar %}<div><dt>Yaklaşık tutar</dt><dd class="fig">{{ dolar }}</dd></div>{% endif %}
+</dl>

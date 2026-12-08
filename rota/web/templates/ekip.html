@@ -1,0 +1,138 @@
+{% extends "taban.html" %}
+{% block baslik %}ekip{% endblock %}
+{% block govde %}
+<section class="screen is-on" aria-labelledby="ekip-baslik">
+  <div class="wrap">
+    <header class="top">
+      <h1 id="ekip-baslik">{{ proje_adi }} ekibi</h1>
+      <p class="quiet">{% if yonetici_mi %}Bu projenin yöneticisisiniz. Bir kişiyi gruptan çıkarmak için adının yanındaki çarpıyı, eklemek için listeyi kullanabilirsiniz.{% else %}Proje yöneticisi {{ adlar.get(ayar.yonetici, 'atanmamış') }}. Değişiklik talepleriniz için kendisiyle iletişime geçebilirsiniz.{% endif %}</p>
+    </header>
+    {% if mesaj and yer != 'kurallar' %}<p class="flas" role="status">{{ mesaj }}</p>{% endif %}
+    <div class="scroll">
+      <table class="works team">
+        <thead><tr><th scope="col">Adım</th><th scope="col">Sorumlu grup</th><th scope="col">Üyeler</th></tr></thead>
+        <tbody>
+          {% for g in gruplar %}
+          <tr><td>{{ adim_adi.get(g.adim, g.adim) }}</td><td>{{ g.ad }}</td>
+            <td>
+              {% if yonetici_mi %}
+              <div class="members">
+                {% for u in g.kisiler %}
+                <form method="post" action="/ekip/uye-cikar" data-onay="{{ adlar.get(u, u) }} {{ g.ad }} üyeliğinden çıkarılsın mı?" data-onay-evet="Evet, çıkarılsın"><input type="hidden" name="adim" value="{{ g.adim }}"><input type="hidden" name="kisi" value="{{ u }}">
+                  <button class="member" type="submit" aria-label="{{ adlar.get(u, u) }}, {{ g.ad }} üyeliğinden çıkar">{{ adlar.get(u, u) }}<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></form>
+                {% endfor %}
+                <form method="post" action="/ekip/uye-ekle"><input type="hidden" name="adim" value="{{ g.adim }}">
+                  <select name="kisi" aria-label="{{ g.ad }} için kişi ekle" onchange="this.form.submit()">
+                    <option value="">Kişi ekle</option>
+                    {% for k in kisiler %}{% if k.id not in g.kisiler %}<option value="{{ k.id }}">{{ k.ad }}</option>{% endif %}{% endfor %}
+                  </select></form>
+              </div>
+              {% else %}
+              {% for u in g.kisiler %}{{ adlar.get(u, u) }}{{ ', ' if not loop.last }}{% endfor %}
+              {% endif %}
+              {% if g.kisiler|length == 1 %}<span class="quiet">Grupta tek üye bulunuyor; kendisi müsait olmadığında bu adım bekler.</span>{% endif %}
+            </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="teamrules">
+      <form method="post" action="/ekip/tek-kisi">
+        <input type="hidden" name="acik" value="{{ '0' if ayar.tek_kisi_yasak else '1' }}">
+        <p><strong>{{ 'Açık' if ayar.tek_kisi_yasak else 'Kapalı' }}.</strong> Aynı kişi bir işin bütün insan adımlarını tek başına tamamlayamaz.
+        {% if yonetici_mi %}<button class="link" type="submit">{{ 'Kapat' if ayar.tek_kisi_yasak else 'Aç' }}</button>{% endif %}</p>
+      </form>
+    </div>
+
+    <section class="kb" id="kurallar" aria-labelledby="kurallar-baslik">
+      <header class="kb__bas">
+        <h2 class="altbaslik" id="kurallar-baslik">Takım kuralları{% if kurallar %} <span class="fig">{{ kurallar|length }}</span>{% endif %}</h2>
+        <p class="quiet">Ajanların bu projedeki her işte uyduğu kısa yönergeler. Yeni kural, bundan sonra başlayan işlerde geçerli olur; onay fişinde ajana hangi kuralların verildiği gösterilir.</p>
+      </header>
+      {% if yer == 'kurallar' and (mesaj or hata) %}<p class="flas {{ 'flas--satir-hata' if hata }}" role="{{ 'alert' if hata else 'status' }}">{{ hata or mesaj }}</p>{% endif %}
+      {% set aciklama = {'hepsi': 'Her ajana verilir.', 'spec': 'Talep görüşmesi ve spec yazımı.', 'kod': 'Kod, test ve düzenleyici ajanı.'} %}
+      {% for kod, ad in kural_alanlari %}
+      {% set grup = kurallar | selectattr('alan', 'equalto', kod) | list %}
+      {% if grup %}
+      <div class="kg">
+        <div class="kg__ad"><h3>{{ ad }}</h3><p>{{ aciklama[kod] }}</p></div>
+        <ol class="kg__liste">
+          {% for k in grup %}
+          <li class="kr">
+            <p class="kr__metin">{{ k.metin }}</p>
+            <small class="kr__kim">{% if k.ekleyen %}{{ k.ekleyen }}, {% endif %}{{ k.olusturma.strftime('%d.%m.%Y') }}</small>
+            {% if yonetici_mi %}
+            <div class="kr__islem">
+              <button class="ikon" type="button" data-kural-duzenle aria-expanded="false" aria-controls="kural-form-{{ k.id }}" aria-label="Kuralı düzenle" data-ipucu="Düzenle"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M10.75 2.75l2.5 2.5M2.75 13.25l.6-3.1 7.9-7.9a1.06 1.06 0 0 1 1.5 0l1 1a1.06 1.06 0 0 1 0 1.5l-7.9 7.9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <form method="post" action="/ekip/kural-sil" data-onay="Bu kural kaldırılsın mı?" data-onay-evet="Evet, kaldırılsın"><input type="hidden" name="id" value="{{ k.id }}">
+                <button class="ikon" type="submit" aria-label="Kuralı kaldır" data-ipucu="Kaldır"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.75 7v3.5M9.25 7v3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+            </div>
+            <form class="kr__form" id="kural-form-{{ k.id }}" method="post" action="/ekip/kural-guncelle" hidden><input type="hidden" name="id" value="{{ k.id }}">
+              <label class="visually-hidden" for="kural-{{ k.id }}">Kural metni</label>
+              <input id="kural-{{ k.id }}" name="metin" type="text" value="{{ k.metin }}" maxlength="400" required>
+              <select name="alan" aria-label="Kuralın verileceği ajanlar">{% for akod, aad in kural_alanlari %}<option value="{{ akod }}" {{ 'selected' if akod == k.alan }}>{{ aad }}</option>{% endfor %}</select>
+              <button class="btn btn--ink" type="submit">Kaydet</button><button class="link" type="button" data-kural-vazgec>Vazgeç</button>
+            </form>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% endif %}
+      {% endfor %}
+      {% if not kurallar %}
+      <div class="kb__bos"><p>Henüz kural tanımlanmadı.</p>
+        <p class="quiet">Örnekler: “Hata mesajları Türkçe yazılır.” “Her gereksinimin kabul ölçütü ayrı bir satırda yazılır.” “Yeni bir bağımlılık eklenmez; gerekiyorsa spec'te gerekçesi belirtilir.”</p></div>
+      {% endif %}
+      {% if yonetici_mi %}
+      <form class="kb__yeni" method="post" action="/ekip/kural-ekle">
+        <label for="kural">Yeni kural</label>
+        <div class="kb__satir">
+          <input id="kural" name="metin" type="text" placeholder="Örneğin: Hata mesajları Türkçe yazılır" maxlength="400" required>
+          <select name="alan" aria-label="Kuralın verileceği ajanlar">{% for kod, ad in kural_alanlari %}<option value="{{ kod }}">{{ ad }}</option>{% endfor %}</select>
+          <button class="btn btn--ink" type="submit">Kural ekle</button>
+        </div>
+      </form>
+      <script>
+      document.querySelectorAll('.kr').forEach(function (li) {
+        var ac = li.querySelector('[data-kural-duzenle]'), form = li.querySelector('.kr__form'), vazgec = li.querySelector('[data-kural-vazgec]');
+        if (!ac || !form) return;
+        function ayarla(acik) { form.hidden = !acik; li.classList.toggle('kr--duzen', acik); ac.setAttribute('aria-expanded', acik ? 'true' : 'false'); if (acik) form.querySelector('input[type="text"]').focus(); else ac.focus(); }
+        ac.addEventListener('click', function () { ayarla(form.hidden); });
+        vazgec.addEventListener('click', function () { form.reset(); ayarla(false); });
+        form.addEventListener('keydown', function (e) { if (e.key === 'Escape') { form.reset(); ayarla(false); } });
+      });
+      </script>
+      {% endif %}
+    </section>
+
+    <h2 class="altbaslik">Kod tabanları</h2>
+    <table class="works team">
+      <thead><tr><th scope="col">Kod tabanı</th><th scope="col">Durum</th><th scope="col"></th></tr></thead>
+      <tbody>
+        {% for k in kod_tabanlari %}
+        <tr><td class="fig">{{ k.ad }}</td><td>{{ 'Eski: okunur, ajan yazamaz' if k.eski else 'Etkin' }}</td>
+          <td>{% if yonetici_mi %}<form method="post" action="/ekip/eski"><input type="hidden" name="ad" value="{{ k.ad }}"><input type="hidden" name="eski" value="{{ '0' if k.eski else '1' }}">
+            <button class="link" type="submit">{{ 'Etkin yap' if k.eski else 'Eski olarak işaretle' }}</button></form>{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2 class="altbaslik">Modeller</h2>
+    <p class="quiet">Bu projede bir talep açıldığında önerilen modeller. Talep sahibi kendi talebi için farklı bir model seçebilir; token kullanımı, adımı başlatan kişiye yazılır.</p>
+    <form class="modelsec" method="post" action="/ekip/model">
+      {% for rol, ad in roller %}
+      <label class="field"><span>{{ ad }}</span>
+        <select name="{{ rol }}" {{ 'disabled' if not yonetici_mi }}>
+          {% for m in model_listesi %}<option value="{{ m.id }}" {{ 'selected' if m.id == model_secimi[rol] }}>{{ m.ad }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endfor %}
+      {% if yonetici_mi %}<button class="btn btn--card" type="submit">Varsayılanı kaydet</button>{% endif %}
+    </form>
+
+    <p class="quiet">Bu ekrandaki bütün değişiklikler denetim kaydına işlenir.</p>
+  </div>
+</section>
+{% endblock %}

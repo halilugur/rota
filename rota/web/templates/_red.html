@@ -1,0 +1,10 @@
+<form class="back" method="post" action="/is/{{ fis.anahtar }}/spec_reddet">
+  <fieldset class="secim"><legend>Geri gönderme nedeni</legend>
+    {% for kod, ad in nedenler.items() %}
+    <label class="tick"><input type="radio" name="neden" value="{{ kod }}" required><span>{{ ad }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <label for="aciklama">Eksik ya da hatalı bulduğunuz nokta</label>
+  <textarea id="aciklama" name="aciklama" rows="2"></textarea>
+  <div class="slip__act"><button class="btn btn--card" type="submit">Talep sahibine geri gönder</button></div>
+</form>

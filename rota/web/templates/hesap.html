@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rota: araç erişimi</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/tokens.css?v={{ surum }}">
+<link rel="stylesheet" href="/static/base.css?v={{ surum }}">
+<link rel="stylesheet" href="/static/app.css?v={{ surum }}">
+<link rel="stylesheet" href="/static/rota.css?v={{ surum }}">
+<meta name="theme-color" content="#1d1613">
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+</head>
+<body>
+<header class="bar"><div class="bar__in"><a class="mark" href="/sirada" aria-label="Rota, onayınızı bekleyenler">{% include "_logo.html" %}<span>Rota</span></a></div></header>
+<main>
+<section class="screen is-on">
+  <div class="wrap">
+    <div class="blank erisim">
+      <h1>Araç erişiminiz</h1>
+      <p>Rota; iş kayıtlarına, belgelere ve koda sizin adınıza ve sizin yetkinizle bağlanır. Üçü birbirinden bağımsız sağlayıcılardır; her biri için o araçta oluşturduğunuz kişisel erişim anahtarını ayrı tanımlarsınız.</p>
+      {% if hata %}<p class="flas flas--satir-hata" role="alert">{{ hata }}</p>{% elif mesaj %}<p class="flas" role="status">{{ mesaj }}</p>{% endif %}
+      <form class="back erisim__form" method="post" action="/hesap">
+        {% for r in roller %}
+        <div class="erisim__alan">
+          <label for="anahtar-{{ r.rol }}">{{ r.ad }} <span class="erisim__urun">{{ r.urun }}</span></label>
+          <input id="anahtar-{{ r.rol }}" name="anahtar_{{ r.rol }}" type="password" autocomplete="off" placeholder="{{ 'Tanımlı; değiştirmek için yeni anahtarı yazabilirsiniz' if r.var else 'Kişisel erişim anahtarı' }}" {{ 'required' if not r.var }} aria-describedby="durum-{{ r.rol }}">
+          <p class="help {{ 'is-error' if not r.var }}" id="durum-{{ r.rol }}">{{ 'Tanımlı.' if r.var else 'Henüz tanımlanmadı.' }}</p>
+        </div>
+        {% endfor %}
+        <p class="help">Anahtarlar yalnızca sizin adınıza yapılan işlemlerde kullanılır. Boş bıraktığınız alanın tanımlı anahtarı değişmez.</p>
+        <div class="slip__act"><button class="btn btn--ink" type="submit">Kaydet</button><a class="link" href="/sirada">Onay bekleyenlere dön</a></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>

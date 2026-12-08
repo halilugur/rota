@@ -1,0 +1,102 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ k.anahtar }}{% endblock %}
+{% block govde %}
+<section class="screen is-on" aria-labelledby="is-baslik">
+  <div class="wrap isyolu">
+    <p class="quiet"><a href="/isler">{{ proje_adi }} işleri</a></p>
+    {% if mesaj %}<p class="oldu" role="status">{{ mesaj }}</p>{% endif %}
+    <header>
+      <p class="fig quiet">{{ k.anahtar }}</p>
+      <h1 id="is-baslik">{{ k.baslik }}</h1>
+    </header>
+    {% set harcanan_token = token %}{% set harcama_anahtar = k.anahtar %}{% include "_harcama.html" %}
+    <p class="isyolu__simdi">{{ cumle }}</p>
+    {% if st.get('takildi') %}
+    <div class="takili" role="alert">
+      <p><strong>Ajan çalıştırılamadı.</strong> {{ takilma_nedeni }} <span class="fig quiet">{{ st.takildi.hata }}</span></p>
+      {% if yeniden_baslatabilir %}<form method="post" action="/is/{{ k.anahtar }}/yeniden_dene"><button class="btn btn--ink" type="submit">Yeniden dene</button></form>
+      {% else %}<p class="quiet">Yeniden başlatma yetkisi proje yöneticisindedir.</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if sira is not none or st.devralan == kisi.id %}<p class="isyolu__eylem">
+      {% if st.devralan == kisi.id %}<a class="btn btn--ink" href="/is/{{ k.anahtar }}/duzenle">Kodu düzenle</a>{% endif %}
+      {% if sira is not none %}<a class="btn {{ 'btn--card' if st.devralan == kisi.id else 'btn--ink' }}" href="/sirada?i={{ sira }}">Onayınızı bekliyor</a>{% endif %}</p>{% endif %}
+    <ol class="duraklar" aria-label="İşin süreci">
+      {% for d in yol %}
+      <li class="durak durak--{{ 'bitti' if bitti else d.hal }}" {% if d.hal == 'simdi' and not bitti %}aria-current="step"{% endif %}>
+        <span class="durak__ad">{{ d.ad }}</span>
+        <span class="durak__kim">{{ d.kim }}</span>
+        <span class="visually-hidden">{{ 'tamamlandı' if bitti or d.hal == 'bitti' else ('şu anda bu adımda' if d.hal == 'simdi' else 'henüz ulaşmadı') }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if canli or adim_var %}
+    <section class="canli" id="canli" data-anahtar="{{ k.anahtar }}" data-calisiyor="{{ '1' if canli }}" aria-label="Ajanın çalışması">
+      <header class="canli__bas">
+        <h2>{{ 'Ajan şu anda çalışıyor' if canli else 'Ajanın son çalışması' }}</h2>
+        <p class="canli__durum" id="canli-durum" role="status">{{ 'Adımlar geldikçe burada görünür. Yalnızca izleme; müdahale edilemez.' if canli else 'Son turda atılan adımlar. Salt okunur.' }}</p>
+      </header>
+      <ol class="canli__akis" id="canli-akis" tabindex="0" aria-label="Ajanın adımları"></ol>
+    </section>
+    {% endif %}
+    {% include "_testler.html" %}
+    {% include "_kurallar.html" %}
+    <h2 class="altbaslik">İşlem geçmişi</h2>
+    <table class="proof gecmis">
+      <tbody>
+        {% for x in gecmis %}<tr><th scope="row" class="fig">{{ x.zaman }}</th><td>{{ x.kim }}</td><td>{{ x.ne }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p class="quiet">Kaynaklar: <a href="{{ k.url }}" target="_blank" rel="noopener noreferrer">{{ urunler.issue }} kaydı<span class="visually-hidden"> (yeni sekmede açılır)</span></a>{% if st.spec_url %}, <a href="{{ st.spec_url }}" target="_blank" rel="noopener noreferrer">spec<span class="visually-hidden"> (yeni sekmede açılır)</span></a>{% endif %}{% if pr_url %}, <a href="{{ pr_url }}" target="_blank" rel="noopener noreferrer">kod değişikliği<span class="visually-hidden"> (yeni sekmede açılır)</span></a>{% endif %}. Tutar, sağlayıcının liste fiyatıyla hesaplanmış bir tahmindir.</p>
+  </div>
+</section>
+{% if canli or adim_var %}
+<template id="ciz">{% include "_ciz.html" %}</template>
+<script src="/static/renk.js?v={{ surum }}"></script>
+<script>
+(function () {
+  var kap = document.getElementById('canli'), akis = document.getElementById('canli-akis'), durum = document.getElementById('canli-durum');
+  var son = 0, calisiyor = !!kap.dataset.calisiyor, ilkAdim = null, dipte = true, bekle = null;
+  akis.addEventListener('scroll', function () { dipte = akis.scrollHeight - akis.scrollTop - akis.clientHeight < 60; });
+  function el(etiket, sinif, metin) { var e = document.createElement(etiket); if (sinif) e.className = sinif; if (metin !== undefined) e.textContent = metin; return e; }
+  function ekle(a) {
+    var li = el('li', 'cadim cadim--' + a.tur), bas = el('p', 'cadim__bas');
+    bas.append(el('span', 'cadim__saat fig', a.saat), el('span', 'cadim__rol', a.rol === 'test' ? 'Test ajanı' : 'Kod ajanı'), el('span', 'cadim__metin', a.tur === 'dusunce' || a.tur === 'metin' ? '' : a.metin));
+    li.append(bas);
+    if (a.tur === 'dusunce' || a.tur === 'metin') li.append(el('p', 'cadim__yazi', a.metin));
+    if (a.fark) {
+      var pre = el('pre', 'fark'); pre.tabIndex = 0;
+      a.fark.forEach(function (f) {
+        var s = el('span', 'fark__' + (f[0] === '+' ? 'giren' : f[0] === '-' ? 'cikan' : 'ayni')), m = el('span', 'fark__metin');
+        if (window.rotaRenk) m.innerHTML = window.rotaRenk(f[1] || ' ', a.dosya); else m.textContent = f[1] || ' ';
+        s.append(m, document.createTextNode('\n')); pre.append(s);
+      });
+      li.append(pre);
+    }
+    if (a.komut) li.append(el('pre', 'cadim__komut', a.komut));
+    if (a.cikti) { var c = el('pre', 'cadim__cikti' + (a.hata ? ' is-hata' : ''), a.cikti); c.tabIndex = 0; li.append(c); }
+    akis.append(li);
+  }
+  function cek() {
+    fetch('/is/' + encodeURIComponent(kap.dataset.anahtar) + '/canli?sonra=' + son, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (bekle) { bekle.remove(); bekle = null; }
+      d.adimlar.forEach(function (a) { ekle(a); son = a.id; });
+      if (ilkAdim === null) ilkAdim = d.adim;
+      if (d.calisiyor) {
+        bekle = el('li', 'cadim cadim--bekle'); bekle.append(document.getElementById('ciz').content.cloneNode(true), el('span', '', d.adimlar.length || son ? 'Ajan çalışıyor' : 'Ajan başlıyor'));
+        akis.append(bekle);
+      }
+      if (dipte) akis.scrollTop = akis.scrollHeight;
+      if (calisiyor && !d.calisiyor) { durum.textContent = 'Ajan bu turu tamamladı. Sayfa güncelleniyor.'; setTimeout(function () { location.reload(); }, 1500); return; }
+      if (calisiyor && d.adim !== ilkAdim) { location.reload(); return; }  /* kod ajanından test ajanına geçti */
+      if (calisiyor) setTimeout(cek, 1500);
+    }).catch(function () { if (calisiyor) setTimeout(cek, 4000); });
+  }
+  cek();
+})();
+</script>
+{% endif %}
+{% if st.adim != 'tamam' %}
+<script>document.addEventListener('DOMContentLoaded', function () { window.rotaYenile('/is/{{ k.anahtar }}/durum', {{ (st.get('adim', '') ~ '|' ~ st.get('adim_zamani', '') ~ '|' ~ (st.get('devralan') or '') ~ '|' ~ (st.get('gecmis') or [])|length ~ '|' ~ ('takildi' if st.get('takildi') else ''))|tojson }}, 5); });</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if sirada_sayisi %}({{ sirada_sayisi }}) {% endif %}Rota: {% block baslik %}{% endblock %}</title>
+<meta name="description" content="Rota, ajanların hazırladığı işleri kanıtlarıyla birlikte ilgili kişinin onayına sunar.">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/tokens.css?v={{ surum }}">
+<link rel="stylesheet" href="/static/base.css?v={{ surum }}">
+<link rel="stylesheet" href="/static/app.css?v={{ surum }}">
+<link rel="stylesheet" href="/static/rota.css?v={{ surum }}">
+<meta name="theme-color" content="#1d1613">
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+</head>
+<body>
+<svg class="visually-hidden" aria-hidden="true" width="0" height="0"><filter id="press"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.15 1.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<header class="bar">
+  <div class="bar__in">
+    <a class="mark" href="/sirada" aria-label="Rota, onayınızı bekleyenler">{% include "_logo.html" %}<span>Rota</span></a>
+    {% if projeler %}
+    <form class="proj" method="post" action="/proje">
+      <input type="hidden" name="geri" value="{{ request.url.path }}">
+      <label><span class="visually-hidden">Proje</span>
+        <select name="proje" onchange="this.form.submit()">
+          {% for p in projeler %}<option value="{{ p }}" {{ 'selected' if p == proje }}>{{ proje_ad.get(p, p) }}</option>{% endfor %}
+        </select>
+      </label>
+      <noscript><button class="link" type="submit">Seç</button></noscript>
+    </form>
+    {% endif %}
+    <nav class="tabs" aria-label="Ana gezinme">
+      <a href="/sirada" {% if ekran == 'sirada' %}aria-current="page"{% endif %}>Sırada {% if sirada_sayisi %}<span class="sayac">{{ sirada_sayisi }}<span class="visually-hidden"> iş onayınızı bekliyor</span></span>{% endif %}</a>
+      <a href="/isler" {% if ekran == 'isler' %}aria-current="page"{% endif %}>İşler</a>
+      <a href="/talep" {% if ekran == 'talep' %}aria-current="page"{% endif %}>Talep</a>
+      <a href="/ekip" {% if ekran == 'ekip' %}aria-current="page"{% endif %}>Ekip</a>
+    </nav>
+    {% if gelistirme %}
+    <form class="who" method="post" action="/kisi">
+      <input type="hidden" name="geri" value="{{ request.url.path }}">
+      <label><span class="visually-hidden">Görüntülenen kişi</span>
+        <select name="kisi" onchange="this.form.submit()">
+          {% for k in kisiler %}<option value="{{ k.id }}" {{ 'selected' if k.id == kisi.id }}>{{ k.ad }}</option>{% endfor %}
+        </select>
+      </label>
+      <noscript><button class="link" type="submit">Seç</button></noscript>
+    </form>
+    {% else %}
+    <p class="who"><a href="/hesap" data-ipucu="Araç erişiminiz">{{ kisi.ad }}</a><a class="who__cikis" href="/cikis">Çıkış yap</a></p>
+    {% endif %}
+  </div>
+</header>
+<main>
+{% if hata %}<p class="flas flas--hata" role="alert"><span class="wrap">{{ hata }}</span></p>{% endif %}
+{% block govde %}{% endblock %}
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p class="quiet">{{ kisi.ad }}{% if gruplarim %}, {{ gruplarim|join(', ') }}{% endif %}.{% if gelistirme %} Geliştirme modu: görüntülenen kişi sağ üstten seçilir.{% endif %}</p>
+    <p class="quiet">{% if urunler.issue == urunler.docs == urunler.code %}İş, belge ve kod aracı: {{ urun }}{% else %}İş kayıtları: {{ urunler.issue }}. Belgeler: {{ urunler.docs }}. Kod: {{ urunler.code }}.{% endif %}</p>
+  </div>
+</footer>
+<script src="/static/secim.js?v={{ surum }}"></script>
+</body>
+</html>

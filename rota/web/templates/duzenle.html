@@ -1,0 +1,425 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ k.anahtar }} kod düzenleme{% endblock %}
+{% block govde %}
+<section class="ed" aria-labelledby="ed-baslik">
+  <nav class="ed__raf raf" aria-label="Dosyalar">
+    <p class="quiet"><a href="/is/{{ k.anahtar }}">{{ k.anahtar }} sayfasına dön</a></p>
+    {% if st.kod_tabanlari|length > 1 %}
+    <form method="get" action="/is/{{ k.anahtar }}/duzenle"><label class="field"><span>Kod tabanı</span>
+      <select name="kt" onchange="this.form.submit()">{% for x in st.kod_tabanlari %}<option {{ 'selected' if x == kt }}>{{ x }}</option>{% endfor %}</select></label></form>
+    {% endif %}
+    <div class="gezgin__bas">
+      <h2>{{ kt }}</h2>
+      <p class="gezgin__arac">
+        <button class="simge" type="button" id="ed-yenidosya" data-ipucu="Yeni dosya" aria-label="Yeni dosya"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9 1.75H4v12.5h8.5V8.5M9 1.75v3.5h3.5M9 1.75l3.5 3.5M12 10.5v4M10 12.5h4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="simge" type="button" id="ed-yeniklasor" data-ipucu="Yeni klasör" aria-label="Yeni klasör"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M14.25 8V5.75h-6l-1.5-1.5h-5v8h7M12 10v4M10 12h4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="simge" type="button" id="ed-daralt" data-ipucu="Klasörleri daralt" aria-label="Bütün klasörleri daralt"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 2.5l3 3 3-3M5 13.5l3-3 3 3M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </p>
+    </div>
+    <label class="visually-hidden" for="ed-ara">Dosya ara</label>
+    <input id="ed-ara" type="text" placeholder="Dosya ara" autocomplete="off">
+    {% macro dal(dugumler) %}
+    <ul class="agac" role="group">
+      {% for d in dugumler %}
+      {% if d.klasor %}
+      <li><details data-klasor="{{ d.yol }}" {{ 'open' if d.acik }}><summary><svg class="agac__simge" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.75 4.25v8h12.5v-6.5h-6l-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="agac__ad">{{ d.ad }}</span>{% if d.degisen %}<span class="agac__sayi" aria-label="{{ d.degisen }} değişiklik">{{ d.degisen }}</span>{% endif %}</summary>{{ dal(d.cocuk) }}</details></li>
+      {% elif d.durum == 'silindi' %}
+      <li><span class="agac__dosya agac--silindi" data-yol="{{ d.yol }}"><svg class="agac__simge" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1.75h5l3.25 3.25v9.25h-8.5z M9 1.75v3.25h3.25" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="agac__ad">{{ d.ad }}</span><abbr class="agac__harf" title="Silindi (Deleted)">D</abbr></span></li>
+      {% else %}
+      <li><a class="agac__dosya {{ 'agac--' ~ d.durum if d.durum }}" data-yol="{{ d.yol }}" href="?kt={{ kt|urlencode }}&yol={{ d.yol|urlencode }}" {% if d.secili %}aria-current="page"{% endif %}><svg class="agac__simge" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1.75h5l3.25 3.25v9.25h-8.5z M9 1.75v3.25h3.25" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="agac__ad">{{ d.ad }}</span>{% if d.durum %}<abbr class="agac__harf" title="{{ 'Eklendi (Added)' if d.durum == 'eklendi' else 'Değişti (Modified)' }}">{{ 'A' if d.durum == 'eklendi' else 'M' }}</abbr>{% endif %}</a></li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+    {% endmacro %}
+    <div class="ed__liste" id="ed-agac" data-kt="{{ kt }}">{{ dal(agac) }}</div>
+  </nav>
+  <div class="ed__orta">
+    <header class="ed__bas">
+      <div class="ed__ust">
+        <h1 id="ed-baslik" class="{{ 'ed__dosya' if yol else 'ed__isadi' }}">{{ yol or k.baslik }}</h1>
+        {% if yol %}<span class="kayit" id="ed-kayit" data-durum="hazir" data-ipucu="Değişiklikleriniz kendiliğinden kaydedilir">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle class="kayit__iz" cx="12" cy="12" r="9" fill="none" stroke-width="2"/>
+            <circle class="kayit__halka" cx="12" cy="12" r="9" fill="none" stroke-width="2" stroke-linecap="round" pathLength="1"/>
+            <path class="kayit__tik" d="M7.5 12.5l3 3 6-7" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+            <circle class="kayit__nokta" cx="12" cy="12" r="3"/>
+            <path class="kayit__unlem" d="M12 7v6M12 16.5v.5" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>{% endif %}
+      </div>
+      <p class="quiet"><span class="fig">{{ kt }}</span>, <span class="fig">{{ st.dal }}</span> dalı{% if yeni %}. Bu dosya henüz yok; kaydedince oluşur{% endif %}</p>
+    </header>
+    {% if mesaj %}<p class="oldu" role="status">{{ mesaj }}</p>{% endif %}
+    {% if yol %}
+    <form class="ed__form" id="ed-form" method="post" action="/is/{{ k.anahtar }}/duzenle">
+      <input type="hidden" name="kt" value="{{ kt }}"><input type="hidden" name="yol" value="{{ yol }}">
+      <label class="visually-hidden" for="ed-kod">{{ yol }} içeriği</label>
+      <div class="ed__alan" id="ed-alan">
+        <pre class="ed__no" id="ed-no" aria-hidden="true"></pre>
+        <div class="ed__yuz">
+          <pre class="ed__iz" id="ed-iz" aria-hidden="true"></pre>
+          <pre class="ed__renk" id="ed-renk" aria-hidden="true"></pre>
+          <textarea class="ed__kod" id="ed-kod" name="icerik" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">{{ icerik }}</textarea>
+        </div>
+      </div>
+      <div class="ed__alt">
+        <p class="visually-hidden" id="ed-durum" role="status"></p>
+        <noscript><button class="btn btn--ink" type="submit">Kaydet</button></noscript>
+      </div>
+      <textarea id="ed-ana" hidden readonly aria-hidden="true" tabindex="-1" data-var="{{ '1' if anada_var else '' }}">{{ ana_icerik }}</textarea>
+      <textarea id="ed-dal" hidden readonly aria-hidden="true" tabindex="-1">{{ dal_icerik }}</textarea>
+    </form>
+    {% else %}
+    <div class="ed__bos" aria-hidden="true">{% include "_logo.html" %}</div>
+    <p class="visually-hidden">Soldaki ağaçtan bir dosya seçebilirsiniz.</p>
+    {% endif %}
+    <section class="ed__sohbet" id="sohbet" aria-label="Ajanla çalış">
+      {% if sohbet %}
+      <ol class="ed__msgs" id="ed-msgs">
+        {% for m in sohbet %}
+        <li class="gm {{ 'gm--ben' if m.kim == 'kisi' else 'gm--ajan' }}"><span class="visually-hidden">{{ 'Sen' if m.kim == 'kisi' else 'Ajan' }}:</span>
+          {% if m.kim == 'kisi' %}<p>{{ m.metin }}</p>
+          {% else %}
+          {%- set bakilan = (m.izler or [])|selectattr('tur', 'equalto', 'arac')|list %}
+          {%- if bakilan %}<details class="iz"><summary>Yanıt öncesinde {{ bakilan|length }} kaynak incelendi</summary><ul>{% for i in m.izler %}{% if i.tur in ('arac', 'dusunce') %}<li class="adim--{{ i.tur }}">{{ i.metin }}</li>{% endif %}{% endfor %}</ul></details>{% endif %}
+          <div class="md">{{ m.metin|md }}</div>
+          {% for i in m.izler or [] %}{% if i.tur == 'degisiklik' %}
+          <article class="degisiklik degisiklik--{{ i.durum }}">
+            <header><a class="fig" href="?kt={{ i.kod_tabani|urlencode }}&yol={{ i.yol|urlencode }}">{{ i.yol }}</a>{% if i.aciklama %}<span>{{ i.aciklama }}</span>{% endif %}</header>
+            <pre class="fark" tabindex="0" aria-label="{{ i.yol }} için önerilen değişiklik">{% for isaret, satir in i.fark %}<span class="fark__{{ {'+': 'giren', '-': 'cikan'}.get(isaret, 'ayni') }}"><span class="visually-hidden">{{ {'+': 'eklenen: ', '-': 'çıkan: '}.get(isaret, '') }}</span><span class="fark__metin">{{ satir or ' ' }}</span>
+</span>{% endfor %}</pre>
+            {% if i.durum == 'bekliyor' %}
+            <div class="degisiklik__karar">
+              <form method="post" action="/is/{{ k.anahtar }}/duzenle/oneri/{{ m.id }}/{{ loop.index0 }}/uygula" data-uygula="{{ i.yol }}"><input type="hidden" name="kt" value="{{ kt }}"><input type="hidden" name="yol" value="{{ yol }}"><button class="btn btn--ink" type="submit">Uygula</button></form>
+              <form method="post" action="/is/{{ k.anahtar }}/duzenle/oneri/{{ m.id }}/{{ loop.index0 }}/reddet"><input type="hidden" name="kt" value="{{ kt }}"><input type="hidden" name="yol" value="{{ yol }}"><button class="link" type="submit">Reddet</button></form>
+            </div>
+            {% else %}<p class="degisiklik__sonuc">{{ 'Uygulandı, dala işlendi.' if i.durum == 'uygulandi' else 'Reddedildi.' }}</p>{% endif %}
+          </article>
+          {% endif %}{% endfor %}
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+      {% if yanitsiz %}
+      <form class="yanitsiz" method="post" action="/is/{{ k.anahtar }}/duzenle/sor" data-bekle>
+        <input type="hidden" name="kt" value="{{ kt }}"><input type="hidden" name="yol" value="{{ yol }}">
+        <p>Ajan bu mesajınıza yanıt veremedi. Mesajınız kaydedildi; yeniden yazmanıza gerek yok.</p>
+        <button class="btn btn--card" type="submit">Yeniden dene</button>
+      </form>
+      {% endif %}
+      <form class="ed__sor" id="ed-sor" method="post" action="/is/{{ k.anahtar }}/duzenle/sor" data-bekle>
+        <input type="hidden" name="kt" value="{{ kt }}"><input type="hidden" name="yol" value="{{ yol }}"><input type="hidden" name="secim" id="ed-secim-deger" value="">
+        <div class="kutu">
+          <p class="anilan" id="ed-anilan" hidden><span class="fig" id="ed-anilan-yazi"></span><button class="simge" type="button" id="ed-anilan-sil" data-ipucu="Seçimi mesaja ekleme" aria-label="Seçili satırları mesaja ekleme"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></p>
+          <label class="visually-hidden" for="ed-metin">Ajana iletmek istediğiniz değişiklik</label>
+          <textarea id="ed-metin" name="metin" rows="1" placeholder="Yapılmasını istediğiniz değişikliği yazınız" required></textarea>
+          <div class="kutu__alt">
+            <label class="kutu__model"><span class="visually-hidden">Kod ajanının modeli</span>
+              <select name="model" id="ed-model">
+                {% for m in model_listesi %}<option value="{{ m.id }}" {{ 'selected' if m.id == kod_modeli }}>{{ m.ad }}</option>{% endfor %}
+              </select>
+            </label>
+            <button class="kutu__gonder" type="submit" aria-label="Ajana gönder"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 16V4M10 4l-5 5M10 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <p class="help">Enter gönderir, Shift ile Enter yeni satır açar. Dosya belirtmek için @ kullanabilirsiniz; seçtiğiniz satırlar kendiliğinden eklenir.</p>
+      </form>
+    </section>
+    <form class="ed__bitir" method="post" action="/is/{{ k.anahtar }}/geri_ver">
+      <p>Düzeltmeleriniz tamamlandığında işi geri verebilirsiniz; testler yeniden çalıştırılır ve iş kod onayına döner.</p>
+      <button class="btn btn--card" type="submit">Ajana geri ver</button>
+    </form>
+  </div>
+</section>
+<script src="/static/renk.js?v={{ surum }}"></script>
+<template id="ciz">{% include "_ciz.html" %}</template>
+<script type="application/json" id="ed-dosyalar">{{ dosyalar|tojson }}</script>
+<script>
+(function () {
+  var ara = document.getElementById('ed-ara'), kod = document.getElementById('ed-kod'), form = document.getElementById('ed-form'), durum = document.getElementById('ed-durum');
+  ara.addEventListener('input', function () {
+    var q = ara.value.toLocaleLowerCase('tr');
+    document.querySelectorAll('#ed-agac .agac__dosya').forEach(function (d) { d.parentNode.hidden = d.dataset.yol.toLocaleLowerCase('tr').indexOf(q) === -1; });
+    document.querySelectorAll('#ed-agac details').forEach(function (k) {
+      var gorunen = k.querySelector('li:not([hidden]) > .agac__dosya');
+      k.parentNode.hidden = !gorunen; if (q && gorunen) k.open = true;
+    });
+  });
+  /* Gezgin: yeni dosya, yeni klasör, daralt. Yeni öğe, seçili klasörün (yoksa açık dosyanın klasörünün) içine açılır. */
+  var agac = document.getElementById('ed-agac'), acikYol = (document.querySelector('#ed-agac a[aria-current]') || { dataset: { yol: '' } }).dataset.yol;
+  var etkinKlasor = acikYol.indexOf('/') === -1 ? '' : acikYol.slice(0, acikYol.lastIndexOf('/'));
+  function klasorIsaretle() {
+    agac.querySelectorAll('summary.is-etkin').forEach(function (s) { s.classList.remove('is-etkin'); });
+    var d = etkinKlasor && agac.querySelector('details[data-klasor="' + CSS.escape(etkinKlasor) + '"]');
+    if (d) d.querySelector('summary').classList.add('is-etkin');
+  }
+  agac.addEventListener('click', function (e) { var s = e.target.closest('summary'); if (s) { etkinKlasor = s.parentNode.dataset.klasor; klasorIsaretle(); } });
+  function hedefListe() {
+    var d = etkinKlasor && agac.querySelector('details[data-klasor="' + CSS.escape(etkinKlasor) + '"]');
+    if (d) { d.open = true; for (var u = d.parentNode.closest('details'); u; u = u.parentNode.closest('details')) u.open = true; return d.querySelector(':scope > ul'); }
+    etkinKlasor = ''; return agac.querySelector(':scope > ul');
+  }
+  function adSor(klasorMu) {
+    var eski = agac.querySelector('.agac__yeni'); if (eski) eski.remove();
+    var li = document.createElement('li'), g = document.createElement('input');
+    li.className = 'agac__yeni'; g.type = 'text'; g.autocomplete = 'off'; g.spellcheck = false;
+    g.placeholder = klasorMu ? 'klasör adı' : 'dosya adı'; g.setAttribute('aria-label', (klasorMu ? 'Yeni klasörün adı' : 'Yeni dosyanın adı') + (etkinKlasor ? ', ' + etkinKlasor + ' içinde' : ''));
+    li.append(g); hedefListe().prepend(li); g.focus(); li.scrollIntoView({ block: 'nearest' });
+    var bitti = false;
+    function kapat() { if (!bitti) { bitti = true; li.remove(); } }
+    g.addEventListener('blur', function () { setTimeout(kapat, 150); });
+    g.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); kapat(); return; }
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      var ad = g.value.trim().replace(/^\/+|\/+$/g, '');
+      if (!ad || ad.split('/').indexOf('..') !== -1) { g.setAttribute('aria-invalid', 'true'); return; }
+      var tam = (etkinKlasor ? etkinKlasor + '/' : '') + ad;
+      if (!klasorMu) {  /* dosya: açılır, ilk yazdığında dalda oluşur */
+        bitti = true;
+        var a = document.createElement('a'); a.href = '?kt=' + encodeURIComponent(agac.dataset.kt) + '&yol=' + encodeURIComponent(tam);
+        document.body.append(a); a.click(); return;
+      }
+      /* klasör: ağaçta hemen görünür; içine ilk dosya kaydedilince dalda oluşur */
+      var liste = li.parentNode, yeni = document.createElement('li'), d = document.createElement('details'), s = document.createElement('summary'), u = document.createElement('ul'), n = document.createElement('span');
+      d.dataset.klasor = tam; d.open = true; n.className = 'agac__ad'; n.textContent = ad;
+      s.innerHTML = agac.querySelector('summary .agac__simge') ? agac.querySelector('summary .agac__simge').outerHTML : ''; s.append(n);
+      u.className = 'agac'; u.setAttribute('role', 'group'); d.append(s, u); yeni.append(d);
+      bitti = true; li.remove(); liste.prepend(yeni);
+      etkinKlasor = tam; klasorIsaretle(); adSor(false);
+    });
+  }
+  /* Dosyaya tek tıklama dosyayı açar, çift tıklama dosyayı sohbete referans olarak ekler (@yol).
+     İkisini ayırmak için tek tıklama kısa bir an bekletilir; çift tıklama gelirse açma iptal olur. */
+  var tikZ = 0;
+  agac.addEventListener('click', function (e) {
+    var a = e.target.closest('a.agac__dosya');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    if (a.dataset.gec) { delete a.dataset.gec; return; }  /* bekleme doldu: asıl geçiş */
+    e.preventDefault(); e.stopPropagation();
+    clearTimeout(tikZ);
+    if (e.detail > 1) return;  /* çift tıklamanın ikinci tıkı */
+    tikZ = setTimeout(function () { a.dataset.gec = '1'; a.click(); }, 260);
+  }, true);
+  agac.addEventListener('dblclick', function (e) {
+    var a = e.target.closest('a.agac__dosya');
+    if (!a) return;
+    e.preventDefault(); clearTimeout(tikZ);
+    var kutu = document.getElementById('ed-metin'), anma = '@' + a.dataset.yol;
+    if ((' ' + kutu.value + ' ').indexOf(' ' + anma + ' ') === -1) kutu.setRangeText((kutu.value && !/\s$/.test(kutu.value) ? ' ' : '') + anma + ' ', kutu.value.length, kutu.value.length, 'end');
+    kutu.dispatchEvent(new Event('input')); kutu.focus();
+    a.classList.add('is-anildi'); setTimeout(function () { a.classList.remove('is-anildi'); }, 700);
+  });
+  agac.addEventListener('keydown', function (e) {  /* klavyeden: Enter açar, Shift ile Enter sohbete ekler */
+    var a = e.target.closest('a.agac__dosya');
+    if (a && e.key === 'Enter' && e.shiftKey) { e.preventDefault(); a.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); }
+  });
+  document.getElementById('ed-yenidosya').addEventListener('click', function () { adSor(false); });
+  document.getElementById('ed-yeniklasor').addEventListener('click', function () { adSor(true); });
+  document.getElementById('ed-daralt').addEventListener('click', function () { agac.querySelectorAll('details').forEach(function (d) { d.open = false; }); });
+  /* Klasörlerin açık ya da kapalı hali hatırlanır: dosya değiştirince senin bıraktığın gibi kalır. Yalnızca açtığın dosyanın klasörü açılır. */
+  var agacAdi = 'rota-agac-' + location.pathname + '|' + agac.dataset.kt;
+  function agacYaz() { try { sessionStorage.setItem(agacAdi, JSON.stringify([].map.call(agac.querySelectorAll('details[open]'), function (d) { return d.dataset.klasor; }))); } catch (x) {} }
+  try {
+    var sakliAgac = JSON.parse(sessionStorage.getItem(agacAdi) || 'null');
+    if (sakliAgac) agac.querySelectorAll('details').forEach(function (d) { d.open = sakliAgac.indexOf(d.dataset.klasor) !== -1 || acikYol.indexOf(d.dataset.klasor + '/') === 0; });
+  } catch (x) {}
+  agac.addEventListener('toggle', agacYaz, true);
+  document.getElementById('ed-daralt').addEventListener('click', agacYaz);
+  agacYaz();
+  klasorIsaretle();
+  var secili = document.querySelector('#ed-agac a[aria-current]'); if (secili) secili.scrollIntoView({ block: 'center', inline: 'nearest' });
+  var msgs = document.getElementById('ed-msgs'); if (msgs) msgs.scrollTop = msgs.scrollHeight;
+  window.addEventListener('load', function () { if (msgs) window.rotaDibeYapis(msgs, msgs); });
+  var metin = document.getElementById('ed-metin'), sor = document.getElementById('ed-sor'), dosyalar = JSON.parse(document.getElementById('ed-dosyalar').textContent);
+  var yolu = sor.elements.yol.value, taslakAdi = 'rota-kod-' + location.pathname + '|' + sor.elements.kt.value + '|' + yolu, gidiyor = false, kirli = false;
+
+  /* Ajan yanıtlarken: logo kendini çizer, kutu kilitlenir. */
+  document.querySelectorAll('form[data-bekle]').forEach(function (f) {
+    f.addEventListener('submit', function () {
+      gidiyor = true;
+      var b = document.createElement('p'), y = document.createElement('span');
+      b.className = 'gm gm--bekle'; b.append(document.getElementById('ciz').content.cloneNode(true)); y.textContent = 'İnceliyor'; b.append(y);
+      var liste = document.getElementById('ed-msgs');
+      if (!liste) { liste = document.createElement('ol'); liste.className = 'ed__msgs'; liste.id = 'ed-msgs'; document.getElementById('sohbet').prepend(liste); }
+      var sarmal = document.createElement('li'); sarmal.className = 'gm'; sarmal.append(b); liste.append(sarmal);
+      window.rotaDibeYapis(liste, liste);
+      var iz = f.querySelector('input[name="izleme"]') || f.appendChild(Object.assign(document.createElement('input'), { type: 'hidden', name: 'izleme' }));
+      iz.value = window.rotaIzle(b);
+    });
+  });
+  var modelSec = document.getElementById('ed-model');
+  try { var sonModel = localStorage.getItem('rota-kod-modeli'); if (sonModel && [].some.call(modelSec.options, function (o) { return o.value === sonModel; })) modelSec.value = sonModel; } catch (x) {}
+  modelSec.addEventListener('change', function () { try { localStorage.setItem('rota-kod-modeli', modelSec.value); } catch (x) {} });
+  metin.addEventListener('input', function () { metin.style.height = 'auto'; metin.style.height = Math.min(metin.scrollHeight, 140) + 'px'; });
+
+  /* @ ile dosya anma: yazdıkça dosya listesi süzülür. */
+  var liste = document.createElement('ul'), etkin = 0, bas = -1;
+  liste.className = 'anma'; liste.setAttribute('role', 'listbox'); liste.hidden = true; sor.querySelector('.kutu').append(liste);
+  function anmaKapat() { liste.hidden = true; bas = -1; }
+  function anmaSec(yol) { metin.setRangeText('@' + yol + ' ', bas, metin.selectionStart, 'end'); anmaKapat(); metin.focus(); }
+  function anmaCiz() {
+    var once = metin.value.slice(0, metin.selectionStart), m = /(^|\s)@([\w.\/\-]*)$/.exec(once);
+    if (!m) return anmaKapat();
+    bas = once.length - m[2].length - 1;
+    var q = m[2].toLowerCase(), uyan = dosyalar.filter(function (d) { return d.toLowerCase().indexOf(q) !== -1; }).slice(0, 8);
+    if (!uyan.length) return anmaKapat();
+    etkin = Math.min(etkin, uyan.length - 1);
+    liste.replaceChildren.apply(liste, uyan.map(function (d, i) {
+      var li = document.createElement('li'); li.setAttribute('role', 'option'); li.textContent = d; li.className = i === etkin ? 'is-etkin' : '';
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); anmaSec(d); });
+      return li;
+    }));
+    liste.hidden = false;
+  }
+  metin.addEventListener('input', function () { etkin = 0; anmaCiz(); });
+  metin.addEventListener('blur', function () { setTimeout(anmaKapat, 120); });
+  metin.addEventListener('keydown', function (e) {
+    if (!liste.hidden) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); etkin = (etkin + (e.key === 'ArrowDown' ? 1 : liste.children.length - 1)) % liste.children.length; anmaCiz(); return; }
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); anmaSec(liste.children[etkin].textContent); return; }
+      if (e.key === 'Escape') { e.preventDefault(); anmaKapat(); return; }
+    }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (metin.value.trim()) sor.requestSubmit(); }
+  });
+
+  if (window.rotaRenk) document.querySelectorAll('.degisiklik').forEach(function (k) {
+    var dosya = k.querySelector('header a').textContent;
+    k.querySelectorAll('.fark__metin').forEach(function (m) { m.innerHTML = window.rotaRenk(m.textContent, dosya); });
+  });
+  if (!kod) return;
+  /* Düzenleyicide satır seçince seçim mesaj kutusunun üstünde belirir ve gönderilen mesaja eklenir. */
+  var anilan = document.getElementById('ed-anilan'), anilanYazi = document.getElementById('ed-anilan-yazi'), secimDeger = document.getElementById('ed-secim-deger'), kapatilan = '';
+  function secimOku() {
+    var a = kod.selectionStart, b = kod.selectionEnd;
+    if (a === b) { secimDeger.value = ''; anilan.hidden = true; kapatilan = ''; return; }
+    var ilkSatir = kod.value.slice(0, a).split('\n').length, sonSatir = kod.value.slice(0, kod.value.charAt(b - 1) === '\n' ? b - 1 : b).split('\n').length;
+    var deger = ilkSatir + '-' + Math.max(ilkSatir, sonSatir);
+    if (deger === kapatilan) return;
+    kapatilan = ''; secimDeger.value = deger;
+    anilanYazi.textContent = yolu + ':' + (ilkSatir === sonSatir ? ilkSatir : deger);
+    anilan.hidden = false;
+  }
+  ['select', 'mouseup', 'keyup'].forEach(function (olay) { kod.addEventListener(olay, secimOku); });
+  document.getElementById('ed-anilan-sil').addEventListener('click', function () { kapatilan = secimDeger.value; secimDeger.value = ''; anilan.hidden = true; metin.focus(); });
+  /* Renklendirme: yazı alanı şeffaf, altında aynı ölçülerle renkli kopyası durur; kaydırma eşlenir. */
+  var alan = document.getElementById('ed-alan'), renk = document.getElementById('ed-renk'), no = document.getElementById('ed-no'), iz = document.getElementById('ed-iz');
+  var ana = document.getElementById('ed-ana'), anaSatir = ana.value.split('\n'), anadaVar = !!ana.dataset.var, dalIcerik = document.getElementById('ed-dal').value;
+  var agacOgesi = document.querySelector('#ed-agac a[aria-current]');
+
+  /* Değişen satırlar: açık içerik ana daldaki haliyle satır satır karşılaştırılır (en uzun ortak alt dizi). */
+  function farklar(yeni) {
+    var a = anaSatir, b = yeni, n = a.length, m = b.length, durum = new Array(m), silinen = {};
+    if (!anadaVar) { for (var x = 0; x < m; x++) durum[x] = 'eklendi'; return { durum: durum, silinen: silinen }; }
+    var bas = 0; while (bas < n && bas < m && a[bas] === b[bas]) bas++;
+    var sonA = n, sonB = m; while (sonA > bas && sonB > bas && a[sonA - 1] === b[sonB - 1]) { sonA--; sonB--; }
+    var A = a.slice(bas, sonA), B = b.slice(bas, sonB), N = A.length, M = B.length;
+    if (N * M > 4000000) { for (var y = bas; y < sonB; y++) durum[y] = 'degisti'; return { durum: durum, silinen: silinen }; }
+    var T = new Array(N + 1), i, j;
+    for (i = 0; i <= N; i++) T[i] = new Uint16Array(M + 1);
+    for (i = N - 1; i >= 0; i--) for (j = M - 1; j >= 0; j--) T[i][j] = A[i] === B[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+    i = 0; j = 0; var bekleyenSilme = 0, eklenenler = [];
+    function kapat(sonraki) {  /* bir değişiklik öbeği bitti: silme ve ekleme birlikteyse "değişti", yalnız eklemeyse "eklendi" */
+      eklenenler.forEach(function (k, s) { durum[k] = s < bekleyenSilme ? 'degisti' : 'eklendi'; });
+      if (bekleyenSilme > eklenenler.length) silinen[sonraki] = 1;
+      bekleyenSilme = 0; eklenenler = [];
+    }
+    while (i < N || j < M) {
+      if (i < N && j < M && A[i] === B[j]) { kapat(bas + j); i++; j++; }
+      else if (j < M && (i === N || T[i][j + 1] >= T[i + 1][j])) { eklenenler.push(bas + j); j++; }
+      else { bekleyenSilme++; i++; }
+    }
+    kapat(bas + M);
+    return { durum: durum, silinen: silinen };
+  }
+  function boya() {
+    var satirlar = kod.value.split('\n'), f = farklar(satirlar), noHtml = '', izHtml = '', degisti = false;
+    for (var i = 0; i < satirlar.length; i++) {
+      var d = f.durum[i] || '', s = f.silinen[i] ? ' iz--silindi' : '';
+      if (d || s) degisti = true;
+      noHtml += '<span class="' + (d ? 'iz--' + d : '') + s + '">' + (i + 1) + '</span>';
+      izHtml += '<span class="' + (d ? 'iz--' + d : '') + '"></span>';
+    }
+    if (f.silinen[satirlar.length]) { degisti = true; noHtml += '<span class="iz--silindi"></span>'; }
+    no.innerHTML = noHtml; iz.innerHTML = izHtml;
+    renk.innerHTML = window.rotaRenk(kod.value, yolu) + '\n';
+    if (agacOgesi && anadaVar) agacOgesi.classList.toggle('agac--degisti', degisti);
+  }
+  function esle() { renk.scrollTop = no.scrollTop = iz.scrollTop = kod.scrollTop; renk.scrollLeft = kod.scrollLeft; }
+  var boyaZ = 0;
+  if (window.rotaRenk) {
+    alan.classList.add('is-renkli'); boya(); esle();
+    kod.addEventListener('input', function () { renk.innerHTML = window.rotaRenk(kod.value, yolu) + '\n'; esle(); clearTimeout(boyaZ); boyaZ = setTimeout(function () { boya(); esle(); }, 150); });
+    kod.addEventListener('scroll', esle);
+  }
+
+  /* Kayıt simgesi: durum yazısı ekran okuyucu içindir; göze simge ve ipucu gösterilir. */
+  var kayit = document.getElementById('ed-kayit');
+  new MutationObserver(function () {
+    var t = durum.textContent, d = 'hazir';
+    if (/emedi|etmedi|değil/.test(t)) d = 'hata';
+    else if (/işleniyor/.test(t)) d = 'isleniyor';
+    else if (/Dala işlendi/.test(t)) d = 'islendi';
+    else if (/Yazılıyor/.test(t)) d = 'yaziyor';
+    else if (/Kaydedildi|geri yüklendi/.test(t)) d = 'taslak';
+    kayit.dataset.durum = d; kayit.dataset.ipucu = t || 'Değişiklikleriniz kendiliğinden kaydedilir';
+  }).observe(durum, { childList: true, characterData: true, subtree: true });
+  /* Otomatik kaydetme: her duraklamada sunucuya taslak olarak yazılır; kısa bir süre yazılmayınca dala işlenir. */
+  var islenen = dalIcerik, taslakZ = 0, islemeZ = 0, sure = null;
+  function saat() { var t = new Date(); return ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2); }
+  function veri() { var v = new URLSearchParams(new FormData(form)); v.set('icerik', kod.value); return v; }
+  function taslakYaz() {
+    if (kod.value === islenen) return;
+    fetch(form.action + '/taslak', { method: 'POST', body: veri(), credentials: 'same-origin' }).then(function (r) {
+      if (r.ok && kirli) durum.textContent = 'Kaydedildi. Kısa süre içinde dala işlenecek.';
+      else if (!r.ok) durum.textContent = 'Kaydedilemedi; lütfen bağlantınızı kontrol ediniz. Yazdıklarınız ekranda korunuyor.';
+    }, function () { durum.textContent = 'Kaydedilemedi; lütfen bağlantınızı kontrol ediniz. Yazdıklarınız ekranda korunuyor.'; });
+  }
+  function isle() {
+    clearTimeout(taslakZ); clearTimeout(islemeZ);
+    if (kod.value === islenen) { kirli = false; return Promise.resolve(true); }
+    if (sure) return sure;
+    var gonderilen = kod.value;
+    durum.textContent = 'Dala işleniyor';
+    sure = fetch(form.action, { method: 'POST', body: veri(), credentials: 'same-origin', headers: { 'x-rota': 'otomatik' } }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok && d.ok, mesaj: d.mesaj }; }); }).then(function (s) {
+      sure = null;
+      if (!s.ok) { durum.textContent = s.mesaj || 'Dala işlenemedi; yazdıklarınız taslak olarak saklanıyor.'; return false; }
+      islenen = gonderilen; kirli = kod.value !== islenen;
+      durum.textContent = 'Dala işlendi, ' + saat() + '.';
+      if (kirli) zamanla();
+      return true;
+    }, function () { sure = null; durum.textContent = 'Dala işlenemedi; yazdıklarınız taslak olarak saklanıyor, bağlantı sağlandığında yeniden denenecek.'; islemeZ = setTimeout(isle, 15000); return false; });
+    return sure;
+  }
+  function zamanla() { clearTimeout(taslakZ); clearTimeout(islemeZ); taslakZ = setTimeout(taslakYaz, 1200); islemeZ = setTimeout(isle, 12000); }
+  kirli = kod.value !== islenen;
+  if (kirli) { durum.textContent = 'Önceki oturumunuzdan kalan değişiklikler geri yüklendi; kısa süre içinde dala işlenecek.'; zamanla(); }
+  kod.addEventListener('input', function () { kirli = kod.value !== islenen; if (kirli) { durum.textContent = 'Yazılıyor'; zamanla(); } });
+  kod.addEventListener('blur', function () { if (kirli) { clearTimeout(islemeZ); islemeZ = setTimeout(isle, 2500); } });
+  kod.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      var b = kod.selectionStart; kod.setRangeText('    ', b, kod.selectionEnd, 'end'); kod.dispatchEvent(new Event('input'));
+    } else if (e.key === 'Escape') { kod.blur(); }
+  });
+  document.addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); isle(); } });
+  form.addEventListener('submit', function (e) { e.preventDefault(); isle(); });
+  /* Sayfadan ayrılmadan, ajana sormadan ya da bir öneri uygulamadan önce yazılan dala işlenir; ajan ve öneri her zaman güncel dosyayı görür. */
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (f === form || !kirli || f.dataset.islendi) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    isle().then(function (oldu) { if (oldu) { f.dataset.islendi = '1'; gidiyor = true; f.requestSubmit(e.submitter || undefined); } });
+  }, true);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a || !kirli || a.target === '_blank' || a.hasAttribute('download')) return;
+    e.preventDefault();
+    isle().then(function (oldu) { if (oldu) { gidiyor = true; location.href = a.href; } });
+  });
+  window.addEventListener('pagehide', function () { if (kirli && navigator.sendBeacon) navigator.sendBeacon(form.action, veri()); });
+  window.addEventListener('beforeunload', function (e) { if (kirli && !gidiyor && !navigator.sendBeacon) e.preventDefault(); });
+})();
+</script>
+{% endblock %}

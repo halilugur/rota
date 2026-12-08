@@ -1,0 +1,8 @@
+{# Ajana bu adımda verilen takım kuralları. Kurallara uyulduğunu Rota denetlemez; onaylayan kişi bu listeye göre bakar. #}
+{% if uygulanan_kurallar %}
+<details class="uygulanan">
+  <summary>Ajana verilen takım kuralları <span class="fig">{{ uygulanan_kurallar|length }}</span></summary>
+  <ul>{% for k in uygulanan_kurallar %}<li>{{ k }}</li>{% endfor %}</ul>
+  <p class="quiet">Kurallara uyulup uyulmadığını Rota denetlemez; onay sırasında bu listeye göre değerlendirebilirsiniz.</p>
+</details>
+{% endif %}
