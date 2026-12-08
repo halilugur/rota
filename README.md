@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <b>Türkçe</b> · <a href="./README.en.md">English</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/halilugur/rota/actions/workflows/ci.yml"><img src="https://github.com/halilugur/rota/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-f0907c.svg" alt="Lisans: Apache-2.0" /></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-1d1613.svg" alt="Python 3.12+" />
@@ -16,8 +20,6 @@
 </p>
 
 ---
-
-> **In English.** Rota is a thin layer that walks a request from idea to UAT release with AI agents, and hands every decision to the right human together with the evidence. Agents write the spec, the code and the tests; analysts, engineers, tech leads and testers approve, send back or take over. It runs on top of the issue, docs and code tools a company already uses (Gitea, GitLab, Jira / Confluence / Bitbucket Data Center) and does not replace them. The interface and the documentation are in Turkish.
 
 Rota, bir talebin UAT release'ine kadar olan yolunu ajanlarla yürütür ve her adımda sorumluluğu doğru insana devreder. Şirketin iş, belge ve kod araçlarının üstünde çalışır, onların yerine geçmez: işin durumu kendi veritabanında değil, aracın kaydında durur.
 
