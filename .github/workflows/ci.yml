@@ -26,6 +26,9 @@ jobs:
     env:
       ROTA_DB: postgresql://rota:rota-dev@localhost:55432/rota
       ROTA_AUTH: dev
+      # Testler modeli çağırmaz; ayarın dolu olması yeterlidir.
+      ROTA_MODEL_BASE_URL: http://model.invalid
+      ROTA_MODEL_TOKEN: test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
