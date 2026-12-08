@@ -47,17 +47,23 @@ Rota walks a request all the way to a UAT release with AI agents, and at every s
 ## How it works
 
 ```mermaid
-flowchart LR
-    T["Request<br/><i>product group</i>"] --> S["Spec<br/><i>spec agent</i>"]
-    S --> SO["Spec approval<br/><i>analyst group</i>"]
-    SO --> K["Code<br/><i>code agent</i>"]
-    K --> TE["Tests<br/><i>test agent</i>"]
-    TE --> KO["Code approval<br/><i>engineer group</i>"]
-    KO --> R["UAT release<br/><i>tech lead group</i>"]
-    R --> U["UAT testing<br/><i>test group</i>"]
-    SO -. sends back .-> T
-    KO -. sends back .-> K
-    U -. reports a defect .-> K
+flowchart TB
+    subgraph prepare["Request and spec"]
+        direction LR
+        T["Request<br/><i>product group</i>"] --> S["Spec<br/><i>spec agent</i>"]
+        S --> SO["Spec approval<br/><i>analyst group</i>"]
+        SO -. sends back .-> T
+    end
+    subgraph deliver["Code and delivery"]
+        direction LR
+        K["Code<br/><i>code agent</i>"] --> TE["Tests<br/><i>test agent</i>"]
+        TE --> KO["Code approval<br/><i>engineer group</i>"]
+        KO --> R["UAT release<br/><i>tech lead group</i>"]
+        R --> U["UAT testing<br/><i>test group</i>"]
+        KO -. sends back .-> K
+        U -. reports a defect .-> K
+    end
+    prepare -- approved spec --> deliver
 ```
 
 1. A product owner picks a project and shapes the request by talking to an agent. Until it is saved, the conversation is visible only to them.

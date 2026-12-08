@@ -45,17 +45,23 @@ Rota, bir talebin UAT release'ine kadar olan yolunu ajanlarla yürütür ve her 
 ## Nasıl çalışır
 
 ```mermaid
-flowchart LR
-    T["Talep<br/><i>ürün grubu</i>"] --> S["Spec<br/><i>spec ajanı</i>"]
-    S --> SO["Spec onayı<br/><i>analist grubu</i>"]
-    SO --> K["Kod<br/><i>kod ajanı</i>"]
-    K --> TE["Test<br/><i>test ajanı</i>"]
-    TE --> KO["Kod onayı<br/><i>mühendis grubu</i>"]
-    KO --> R["UAT release<br/><i>tech lead grubu</i>"]
-    R --> U["UAT testi<br/><i>test grubu</i>"]
-    SO -. geri gönderir .-> T
-    KO -. geri gönderir .-> K
-    U -. hata bildirir .-> K
+flowchart TB
+    subgraph hazirlik["Talep ve spec"]
+        direction LR
+        T["Talep<br/><i>ürün grubu</i>"] --> S["Spec<br/><i>spec ajanı</i>"]
+        S --> SO["Spec onayı<br/><i>analist grubu</i>"]
+        SO -. geri gönderir .-> T
+    end
+    subgraph teslim["Kod ve teslim"]
+        direction LR
+        K["Kod<br/><i>kod ajanı</i>"] --> TE["Test<br/><i>test ajanı</i>"]
+        TE --> KO["Kod onayı<br/><i>mühendis grubu</i>"]
+        KO --> R["UAT release<br/><i>tech lead grubu</i>"]
+        R --> U["UAT testi<br/><i>test grubu</i>"]
+        KO -. geri gönderir .-> K
+        U -. hata bildirir .-> K
+    end
+    hazirlik -- onaylanan spec --> teslim
 ```
 
 1. Ürün sahibi bir proje seçer ve talebini ajanla konuşarak olgunlaştırır. Kaydedene kadar konuşma yalnızca ona görünür.
